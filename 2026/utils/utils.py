@@ -1,4 +1,4 @@
-from typing import Callable, List, AnyStr, NewType
+from typing import Callable, List, AnyStr
 from os.path import exists
 from time import time as get_time
 
