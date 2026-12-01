@@ -1,27 +1,13 @@
 from utils import solve_problems
 from math import prod
-import heapq
+from collections import Counter
+from heapq import nlargest, nsmallest
 
 def solve(data: list[str], most_frequent: bool):
-    counts = {}
-    for line in data:
-        n = int(line)
-        if n in counts:
-            counts[n] = counts[n] + 1
-        else:
-            counts[n] = 1
-
-    sign = 1 if most_frequent else -1
-
-    heap = []
-    for (n, count) in counts.items():
-        el = (count * sign, n)
-        if len(heap) >= 3:
-            heapq.heappushpop(heap, el)
-        else:
-            heapq.heappush(heap, el)
-
-    return prod(map(lambda i: i[1], heap))
+    counter = Counter(map(int, data))
+    selection_fn = nlargest if most_frequent else nsmallest
+    top3 = selection_fn(3, counter, lambda n: counter[n])
+    return prod(top3)
 
 def problem1(data: list[str]):
     return solve(data, most_frequent=True)
