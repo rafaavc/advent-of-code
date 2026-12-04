@@ -45,4 +45,4 @@ def problem2(data: list[str]):
     return result
     
 
-solve_problems(3, [problem1, problem2], poc = False)
+solve_problems(3, [problem1, problem2])
