@@ -1,4 +1,5 @@
 from utils import solve_problems
+from itertools import combinations
 
 def problem1(data: list[str]):
     result = 0
@@ -14,34 +15,31 @@ def problem1(data: list[str]):
                 idx = line_idx + (j - i)
                 if idx < len(data) and data[idx][i] == '#' and data[idx][j] == '#':
                     result += 1
-                
     return result
 
-# TODO: could just store a set of existing points and look at each combined pair.
-def problem2(data: list[str]):
-    def aux(base_y: int, base_x: int):
-        def check_square(y_diff: int, x_diff: int) -> bool:
-            def is_valid(y: int, x: int) -> bool:
-                return y >= 0 and y < len(data) and x >= 0 and x < len(data[y])
-            points = [
-                (base_y + y_diff + x_diff, base_x + x_diff - y_diff),
-                (base_y + x_diff, base_x - y_diff)
-            ]
-            return all(is_valid(y, x) and data[y][x] == '#' for y, x in points)
 
-        intermediate_result = 0
-        # only allowing a greater y prevents finding the same square more than once
-        for y in range(base_y + 1, len(data)): 
-            for x in range(base_x, len(data[y])):
-                if data[y][x] == '#' and check_square(y - base_y, x - base_x):
-                    intermediate_result += 1
-        return intermediate_result
+def problem2(data: list[str]):
+    points = set((y, x) for y in range(len(data)) for x in range(len(data[y])) if data[y][x] == '#')
+
+    def check_square(point1: tuple[int, int], point2: tuple[int, int]) -> bool:
+        base_y, base_x = point1
+        y_diff, x_diff = point2[0] - point1[0], point2[1] - point1[1]
+        candidates = (
+            (base_y + y_diff + x_diff, base_x + x_diff - y_diff),
+            (base_y + x_diff, base_x - y_diff)
+        )
+        return all(point in points for point in candidates)
 
     result = 0
-    for y in range(len(data)):
-        for x in range(len(data[y])):
-            if data[y][x] == '#':
-                result += aux(y, x)
+    for (point1, point2) in combinations(points, 2):
+        # In order to guarantee that we only count each square once, we're looking
+        # for the pair where the base point has the next point in its lower right quadrant.
+        if point2[0] < point1[0]:
+            point1, point2 = point2, point1
+
+        if point2[0] > point1[0] and point2[1] >= point1[1]:
+            result += 1 if check_square(point1, point2) else 0
+        
     return result
     
 
